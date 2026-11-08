@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_08_100600) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_09_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,6 +64,54 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_08_100600) do
     t.index ["user_id"], name: "index_household_members_on_user_id", unique: true
   end
 
+  create_table "household_week_members", force: :cascade do |t|
+    t.bigint "household_week_id", null: false
+    t.bigint "household_member_id"
+    t.bigint "user_id"
+    t.string "first_name"
+    t.string "color"
+    t.string "monogram"
+    t.boolean "active", default: true, null: false
+    t.boolean "paused", default: false, null: false
+    t.boolean "arrival", default: false, null: false
+    t.integer "mental_count", default: 0, null: false
+    t.integer "execution_count", default: 0, null: false
+    t.integer "logs_count", default: 0, null: false
+    t.integer "minutes", default: 0, null: false
+    t.integer "mental_share"
+    t.integer "execution_share"
+    t.boolean "mental_in_zone"
+    t.boolean "execution_in_zone"
+    t.boolean "in_zone"
+    t.boolean "amended_paused", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_member_id"], name: "index_household_week_members_on_household_member_id"
+    t.index ["household_week_id"], name: "index_household_week_members_on_household_week_id"
+  end
+
+  create_table "household_weeks", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.date "week_start", null: false
+    t.string "status", default: "provisional", null: false
+    t.string "outcome", null: false
+    t.string "neutral_reason"
+    t.integer "fair_share"
+    t.integer "members_count", default: 0, null: false
+    t.integer "logs_count", default: 0, null: false
+    t.jsonb "totals", default: {}, null: false
+    t.jsonb "pauses", default: [], null: false
+    t.datetime "computed_at", null: false
+    t.datetime "finalized_at"
+    t.string "amended_outcome"
+    t.string "amended_reason"
+    t.datetime "amended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "week_start"], name: "index_household_weeks_on_household_id_and_week_start", unique: true
+    t.index ["household_id"], name: "index_household_weeks_on_household_id"
+  end
+
   create_table "households", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -89,6 +137,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_08_100600) do
     t.index ["task_id"], name: "index_liked_tasks_on_task_id"
     t.index ["user_id", "task_id"], name: "index_liked_tasks_on_user_id_and_task_id", unique: true
     t.index ["user_id"], name: "index_liked_tasks_on_user_id"
+  end
+
+  create_table "member_pauses", force: :cascade do |t|
+    t.bigint "household_member_id", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on"
+    t.text "reason"
+    t.bigint "declared_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["declared_by_id"], name: "index_member_pauses_on_declared_by_id"
+    t.index ["household_member_id", "starts_on"], name: "index_member_pauses_on_household_member_id_and_starts_on"
+    t.index ["household_member_id"], name: "index_member_pauses_on_household_member_id"
   end
 
   create_table "recurring_chores", force: :cascade do |t|
@@ -146,9 +207,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_08_100600) do
   add_foreign_key "chores", "users", column: "assigned_to_id"
   add_foreign_key "household_members", "households"
   add_foreign_key "household_members", "users"
+  add_foreign_key "household_week_members", "household_members", on_delete: :nullify
+  add_foreign_key "household_week_members", "household_weeks", on_delete: :cascade
+  add_foreign_key "household_weeks", "households", on_delete: :cascade
   add_foreign_key "invitations", "households"
   add_foreign_key "liked_tasks", "tasks"
   add_foreign_key "liked_tasks", "users"
+  add_foreign_key "member_pauses", "household_members", on_delete: :cascade
+  add_foreign_key "member_pauses", "users", column: "declared_by_id", on_delete: :nullify
   add_foreign_key "recurring_chores", "households"
   add_foreign_key "recurring_chores", "tasks"
   add_foreign_key "recurring_chores", "users", column: "assigned_to_id"

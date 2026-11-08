@@ -40,3 +40,12 @@ fr:
               cannot_join: "Cette adresse ne peut pas être ajoutée au foyer."
             base:
               household_full: "Ce foyer a atteint sa taille maximale (6 personnes)."
+        member_pause:
+          attributes:
+            ends_on:
+              before_start: "La fin ne peut pas précéder le début."
+            starts_on:
+              too_old: "Une pause rétroactive ne peut pas remonter à plus de 14 jours."
+            base:
+              overlap: "Cette pause chevauche une pause existante."
+              member_logged: "Cette personne a enregistré des tâches pendant ces semaines : la pause ne peut pas être rétroactive."

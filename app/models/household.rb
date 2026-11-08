@@ -10,6 +10,7 @@ class Household < ApplicationRecord
   # Logs are the members' own data and survive the household being deleted.
   has_many :chore_logs, dependent: :nullify
   has_many :invitations, dependent: :destroy
+  has_many :household_weeks, dependent: :destroy
 
   before_validation { self.name = name.to_s.strip.presence }
 

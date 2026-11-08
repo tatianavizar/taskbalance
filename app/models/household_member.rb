@@ -6,6 +6,7 @@ class HouseholdMember < ApplicationRecord
 
   belongs_to :user
   belongs_to :household
+  has_many :member_pauses, dependent: :destroy
 
   enum :role, { member: 0, manager: 1 }, default: :member
 
@@ -24,6 +25,11 @@ class HouseholdMember < ApplicationRecord
   before_validation :assign_monogram, on: :create
   before_validation :normalise_monogram
   after_create :refresh_household_monograms
+
+  # True when a pause covers at least WeeklyStats::PAUSE_MIN_DAYS days of the week.
+  def paused_during?(week)
+    member_pauses.sum { |p| p.days_in(week.date_range) } >= WeeklyStats::PAUSE_MIN_DAYS
+  end
 
   # Colours still free in this household, in palette order.
   def available_colors
