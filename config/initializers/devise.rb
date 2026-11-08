@@ -177,7 +177,8 @@ Devise.setup do |config|
 
   # Options to be passed to the created cookie. For instance, you can set
   # secure: true in order to force SSL only cookies.
-  # config.rememberable_options = {}
+  # Remember cookie: HttpOnly (Devise default), SameSite=Lax, Secure outside dev and test.
+  config.rememberable_options = { secure: !(Rails.env.development? || Rails.env.test?), same_site: :lax }
 
   # ==> Configuration for :validatable
   # Range for password length.

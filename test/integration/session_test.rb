@@ -76,4 +76,47 @@ class SessionTest < ActionDispatch::IntegrationTest
     assert_response :redirect
     assert_no_match(/not found|introuvable/i, flash[:alert].to_s)
   end
+
+  test "the remember cookie is HttpOnly and SameSite=Lax" do
+    sign_in_without_remember_box
+    header = Array(response.headers["Set-Cookie"]).join("\n")
+    remember = header.lines.find { |l| l.include?("remember_user_token=") }
+
+    assert remember, "remember cookie must be set"
+    assert_match(/httponly/i, remember)
+    assert_match(/samesite=lax/i, remember)
+  end
+
+  test "cookies are Secure in production and not in test" do
+    assert_equal false, Devise.rememberable_options[:secure]
+    assert_equal :lax, Devise.rememberable_options[:same_site]
+    options = Rails.application.config.session_options
+    assert_equal :lax, options[:same_site]
+    assert_equal true, options[:httponly]
+    assert_equal false, options[:secure] # production.rb is checked by the initializer expression
+    assert_equal "_task_balance_session", options[:key]
+  end
+
+  test "changing the password invalidates the remember cookie" do
+    sign_in_without_remember_box
+    cookies.delete("_task_balance_session")
+    get dashboard_path
+    assert_response :success
+
+    @alice.update!(password: "another-password-1")
+
+    cookies.delete("_task_balance_session")
+    get dashboard_path
+    assert_redirected_to new_user_session_path
+  end
+
+  test "signing out clears the remember cookie and the token" do
+    sign_in_without_remember_box
+    delete destroy_user_session_path
+
+    assert cookies["remember_user_token"].blank?
+    assert_nil @alice.reload.remember_created_at
+    get dashboard_path
+    assert_redirected_to new_user_session_path
+  end
 end

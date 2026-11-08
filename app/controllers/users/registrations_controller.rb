@@ -1,7 +1,7 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   # Sign-up is an email-sending endpoint: limit it per IP, and per address so
   # nobody can flood someone's inbox with "you already have an account" mails.
-  rate_limit to: 10, within: 1.hour, only: :create, name: "sign-up-ip",
+  rate_limit to: 9, within: 1.hour, only: :create, name: "sign-up-ip",
              with: -> { rate_limited_redirect }
   rate_limit to: 3, within: 1.hour, only: :create, name: "sign-up-email",
              by: -> { params.dig(:user, :email).to_s.strip.downcase },

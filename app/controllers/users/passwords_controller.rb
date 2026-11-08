@@ -1,7 +1,7 @@
 class Users::PasswordsController < Devise::PasswordsController
-  # Reset mails: 5 per IP per hour, and 3 per address per hour (nobody can bury
+  # Reset mails: 9 per IP per hour, and 3 per address per hour (nobody can bury
   # an inbox). The answer stays generic (config.paranoid).
-  rate_limit to: 5, within: 1.hour, only: :create, name: "password-reset-ip",
+  rate_limit to: 9, within: 1.hour, only: :create, name: "password-reset-ip",
              with: -> { rate_limited_redirect }
   rate_limit to: 3, within: 1.hour, only: :create, name: "password-reset-email",
              by: -> { params.dig(:user, :email).to_s.strip.downcase },

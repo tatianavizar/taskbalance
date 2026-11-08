@@ -129,7 +129,7 @@ class RegistrationTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_registration_path
 
     Rails.cache.clear
-    10.times { |i| reset!; sign_up(email: "user#{i}@test.com") }
+    9.times { |i| reset!; sign_up(email: "user#{i}@test.com") }
     reset!
     assert_no_difference "User.count" do
       sign_up(email: "one-more@test.com")
